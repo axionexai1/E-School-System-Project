@@ -284,22 +284,40 @@ Teacher Information
 
 
 <!-- Managed Class -->
+<!-- Managed Class -->
 
 <div class="col-md-6 mb-3">
 
-{{ form.managed_class_id.label(class="form-label fw-semibold") }}
+    {{ form.managed_class_id.label(class="form-label fw-semibold") }}
 
-{{ form.managed_class_id(class="form-select") }}
+    {{ form.managed_class_id(class="form-select", id="managed_class_id") }}
 
-{% for error in form.managed_class_id.errors %}
+    {% for error in form.managed_class_id.errors %}
+        <small class="text-danger">{{ error }}</small>
+    {% endfor %}
 
-<small class="text-danger">
+    <small class="text-muted">
+        Optional. Select a class only if this teacher will manage a class.
+    </small>
 
-{{ error }}
+</div>
 
-</small>
 
-{% endfor %}
+<!-- Managed Section -->
+
+<div class="col-md-6 mb-3">
+
+    {{ form.managed_section_id.label(class="form-label fw-semibold") }}
+
+    {{ form.managed_section_id(class="form-select", id="managed_section_id", disabled=True) }}
+
+    {% for error in form.managed_section_id.errors %}
+        <small class="text-danger">{{ error }}</small>
+    {% endfor %}
+
+    <small class="text-muted">
+        Optional. Select a section after selecting a class.
+    </small>
 
 </div>
 
@@ -349,5 +367,73 @@ Cancel
 </div>
 
 </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
+    const classDropdown = document.getElementById("managed_class_id");
+    const sectionDropdown = document.getElementById("managed_section_id");
+
+    function resetSectionDropdown(message) {
+        sectionDropdown.innerHTML = "";
+
+        const option = document.createElement("option");
+        option.value = "0";
+        option.textContent = message;
+
+        sectionDropdown.appendChild(option);
+        sectionDropdown.disabled = true;
+    }
+
+    classDropdown.addEventListener("change", function () {
+
+        const classId = this.value;
+
+        if (!classId || classId === "0") {
+            resetSectionDropdown("-- Select a Class First --");
+            return;
+        }
+
+        resetSectionDropdown("Loading Sections...");
+
+        fetch(`/school-admin/get-sections/${classId}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Could not load sections.");
+                }
+                return response.json();
+            })
+            .then(data => {
+
+                sectionDropdown.innerHTML = "";
+
+                const defaultOption = document.createElement("option");
+                defaultOption.value = "0";
+                defaultOption.textContent = "-- Select Section (Optional) --";
+
+                sectionDropdown.appendChild(defaultOption);
+
+                data.sections.forEach(section => {
+
+                    const option = document.createElement("option");
+                    option.value = section.id;
+                    option.textContent = section.section_name;
+
+                    sectionDropdown.appendChild(option);
+                });
+
+                sectionDropdown.disabled = false;
+
+                if (data.sections.length === 0) {
+                    defaultOption.textContent = "-- No Available Sections --";
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                resetSectionDropdown("-- Unable to Load Sections --");
+            });
+
+    });
+
+});
+</script>
 {% endblock %}

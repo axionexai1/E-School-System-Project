@@ -45,6 +45,7 @@ class School(db.Model):
     parents= db.relationship("Parent",back_populates="school",lazy=True,cascade="all, delete-orphan")
     teacher_subjects = db.relationship("TeacherSubject", back_populates = "school", cascade="all, delete-orphan")
     notices  = db.relationship("Notice", back_populates = "school", cascade="all, delete-orphan")
+    attendances = db.relationship("Attendance",back_populates="school",lazy=True)
 
     def __repr__(self):
         return f"<School {self.school_name}>"

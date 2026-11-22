@@ -25,6 +25,8 @@ def create_app():
     app.register_blueprint(student)
     from app.blueprints.teachers import teachers
     app.register_blueprint(teachers)
+    from app.attendance import attendance
+    app.register_blueprint(attendance)
     login_manager.login_view = "auth.login"
     login_manager.login_message_category = "warning"
     return app

@@ -1,0 +1,630 @@
+
+{% extends "teachers/base.html" %}
+
+{% block title %}Attendance History | Teacher Portal{% endblock %}
+
+{% block content %}
+
+<style>
+    .history-page {
+        padding: 24px 0;
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .history-header h2 {
+        color: #172554;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .history-header p {
+        color: #64748b;
+        margin: 0;
+    }
+
+    .history-card {
+        background: #fff;
+        border: 1px solid #e8edf4;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+        margin-bottom: 22px;
+        overflow: hidden;
+    }
+
+    .history-card-header {
+        padding: 19px 22px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .history-card-header h5 {
+        color: #172554;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .history-card-body {
+        padding: 22px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 650;
+        color: #334155;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 43px;
+        border-radius: 8px;
+        border-color: #dce3ec;
+        box-shadow: none !important;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #2563eb;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 13px;
+        margin-bottom: 22px;
+    }
+
+    .summary-card {
+        padding: 17px;
+        background: #fff;
+        border: 1px solid #e8edf4;
+        border-radius: 12px;
+    }
+
+    .summary-card small {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .summary-card h3 {
+        font-size: 25px;
+        font-weight: 750;
+        color: #172554;
+        margin: 7px 0 0;
+    }
+
+    .history-table {
+        margin: 0;
+        vertical-align: middle;
+    }
+
+    .history-table thead th {
+        background: #f8fafc;
+        color: #475569;
+        padding: 15px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        white-space: nowrap;
+    }
+
+    .history-table tbody td {
+        padding: 14px 15px;
+        border-color: #edf0f5;
+    }
+
+    .student-name {
+        color: #1e293b;
+        font-weight: 650;
+    }
+
+    .muted-text {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        border-radius: 30px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .status-present {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-absent {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .status-late {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .status-leave {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .empty-state {
+        padding: 55px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .empty-state i {
+        display: block;
+        font-size: 42px;
+        color: #94a3b8;
+        margin-bottom: 14px;
+    }
+
+    @media(max-width: 900px) {
+        .summary-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media(max-width: 576px) {
+        .summary-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .history-card-body {
+            padding: 15px;
+        }
+
+        .history-header h2 {
+            font-size: 22px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid history-page">
+
+    <!-- HEADER -->
+    <div class="history-header">
+
+        <div>
+            <h2>
+                <i class="bi bi-clock-history me-2"></i>
+                Attendance History
+            </h2>
+
+            <p>
+                Review previously recorded student attendance.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a href="{{ url_for('attendance.mark_attendance') }}"
+               class="btn btn-primary">
+
+                <i class="bi bi-plus-circle me-1"></i>
+                Mark Attendance
+
+            </a>
+
+            <a href="{{ url_for('attendance.teacher_dashboard') }}"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-1"></i>
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTERS -->
+    <div class="history-card">
+
+        <div class="history-card-header">
+            <h5>
+                <i class="bi bi-funnel text-primary me-2"></i>
+                Filter Attendance Records
+            </h5>
+        </div>
+
+        <div class="history-card-body">
+
+            <form method="GET"
+                  action="{{ url_for('attendance.attendance_history') }}">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- CLASS -->
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">Class</label>
+
+                        <select name="class_id"
+                                id="historyClass"
+                                class="form-select">
+
+                            <option value="">All Assigned Classes</option>
+
+                            {% set class_ids = namespace(values=[]) %}
+
+                            {% for assignment in assignments %}
+
+                                {% if assignment.class_id not in class_ids.values %}
+
+                                    {% set class_ids.values =
+                                        class_ids.values + [assignment.class_id] %}
+
+                                    <option value="{{ assignment.class_id }}"
+                                        {% if selected_class_id == assignment.class_id %}
+                                            selected
+                                        {% endif %}>
+
+                                        {{ assignment.classroom.class_name }}
+
+                                    </option>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- SECTION -->
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">Section</label>
+
+                        <select name="section_id"
+                                id="historySection"
+                                class="form-select">
+
+                            <option value="">All Sections</option>
+
+                            {% for assignment in assignments %}
+
+                                <option value="{{ assignment.section_id }}"
+                                        data-class-id="{{ assignment.class_id }}"
+                                    {% if selected_section_id == assignment.section_id
+                                       and selected_class_id == assignment.class_id %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ assignment.section.section_name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DATE -->
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label">Attendance Date</label>
+
+                        <input type="date"
+                               name="attendance_date"
+                               class="form-control"
+                               value="{{ selected_date }}">
+
+                    </div>
+
+
+                    <!-- STATUS -->
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">Status</label>
+
+                        <select name="status" class="form-select">
+
+                            <option value="">All Statuses</option>
+
+                            {% for status in ['Present', 'Absent', 'Late', 'Leave'] %}
+
+                                <option value="{{ status }}"
+                                    {% if selected_status == status %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ status }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- SEARCH -->
+                    <div class="col-lg-2 col-md-6">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100"
+                                style="min-height:43px">
+
+                            <i class="bi bi-search me-1"></i>
+                            Apply Filters
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <a href="{{ url_for('attendance.attendance_history') }}"
+                       class="text-decoration-none small">
+
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Clear Filters
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <small>Total Records</small>
+            <h3>{{ total_records }}</h3>
+        </div>
+
+        <div class="summary-card">
+            <small>Present</small>
+            <h3 class="text-success">{{ present_count }}</h3>
+        </div>
+
+        <div class="summary-card">
+            <small>Absent</small>
+            <h3 class="text-danger">{{ absent_count }}</h3>
+        </div>
+
+        <div class="summary-card">
+            <small>Late</small>
+            <h3 class="text-warning">{{ late_count }}</h3>
+        </div>
+
+        <div class="summary-card">
+            <small>Leave</small>
+            <h3 class="text-primary">{{ leave_count }}</h3>
+        </div>
+
+    </div>
+
+
+    <!-- RECORDS TABLE -->
+    <div class="history-card">
+
+        <div class="history-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <div>
+                <h5>
+                    <i class="bi bi-table text-primary me-2"></i>
+                    Attendance Records
+                </h5>
+
+                <small class="text-muted">
+                    {{ total_records }} matching records
+                </small>
+            </div>
+
+        </div>
+
+
+        {% if records %}
+
+            <div class="table-responsive">
+
+                <table class="table history-table">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Section</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for record in records %}
+
+                            <tr>
+
+                                <td class="text-muted">
+                                    {{ loop.index }}
+                                </td>
+
+
+                                <td>
+
+                                    <div class="student-name">
+                                        {{ record.students.first_name }}
+                                        {{ record.students.last_name or '' }}
+                                    </div>
+
+                                    <div class="muted-text">
+                                        Roll No:
+                                        {{ record.students.roll_number
+                                           or record.students.admission_number
+                                           or record.students.id }}
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+                                    {{ record.class_room.class_name }}
+                                </td>
+
+
+                                <td>
+                                    {{ record.section.section_name }}
+                                </td>
+
+
+                                <td>
+                                    {{ record.attendance_date.strftime('%d %b %Y') }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if record.status == 'Present' %}
+
+                                        <span class="status-badge status-present">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Present
+                                        </span>
+
+                                    {% elif record.status == 'Absent' %}
+
+                                        <span class="status-badge status-absent">
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Absent
+                                        </span>
+
+                                    {% elif record.status == 'Late' %}
+
+                                        <span class="status-badge status-late">
+                                            <i class="bi bi-clock me-1"></i>
+                                            Late
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-leave">
+                                            <i class="bi bi-calendar-check me-1"></i>
+                                            Leave
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+                                    {{ record.remarks or '—' }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <i class="bi bi-clipboard-x"></i>
+
+                <h5 class="fw-bold text-dark">
+                    No Attendance Records Found
+                </h5>
+
+                <p class="mb-0">
+                    No records match your selected filters.
+                    Try changing the class, section or date.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const classSelect = document.getElementById("historyClass");
+    const sectionSelect = document.getElementById("historySection");
+
+    function filterSections(resetSection = false) {
+
+        const selectedClass = classSelect.value;
+
+        if (resetSection) {
+            sectionSelect.value = "";
+        }
+
+        Array.from(sectionSelect.options).forEach(function (option) {
+
+            if (!option.value) {
+                option.hidden = false;
+                option.disabled = false;
+                return;
+            }
+
+            const matches = !selectedClass ||
+                option.dataset.classId === selectedClass;
+
+            option.hidden = !matches;
+            option.disabled = !matches;
+
+        });
+
+        if (
+            sectionSelect.selectedOptions.length &&
+            sectionSelect.selectedOptions[0].disabled
+        ) {
+            sectionSelect.value = "";
+        }
+
+    }
+
+    classSelect.addEventListener("change", function () {
+        filterSections(true);
+    });
+
+    filterSections(false);
+
+});
+
+</script>
+
+{% endblock %}

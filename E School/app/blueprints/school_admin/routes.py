@@ -1,5 +1,6 @@
 from app.extensions import db
 from app.extensions import bcrypt
+from flask import jsonify
 from flask import render_template, redirect,url_for, flash, request
 from flask_login import login_required, current_user
 from app.models.student import Student
@@ -270,120 +271,244 @@ def create_teacher():
 
     form = TeacherForm()
 
-    # -------------------------
-    # Load Managed Class Dropdown
-    # -------------------------
-    classes = Class.query.filter_by(is_active=True).all()
+    # -----------------------------------
+    # Load available classes
+    # -----------------------------------
+    classes = Class.query.filter(
+        Class.school_id == current_user.school_id,
+        Class.is_active == True,
+        Class.class_teacher_id.is_(None)
+    ).all()
 
-    form.managed_class_id.choices = [(0, "-- Select Class --")]
-    form.managed_class_id.choices += [
-    (c.id, c.class_name) for c in classes
+    form.managed_class_id.choices = [
+        (0, "-- No Managed Class --")
+    ] + [
+        (c.id, c.class_name) for c in classes
     ]
 
-    # -------------------------
-    # Save Teacher
-    # -------------------------
-    if request.method == "POST":
-        print("POST request recieved")
-        print("Form Errors: ", form.errors)
-    if form.validate_on_submit():
-        print("Step: 1")
+    # -----------------------------------
+    # Load available sections
+    # -----------------------------------
+    sections = Section.query.filter(
+        Section.school_id == current_user.school_id,
+        Section.is_active == True,
+        Section.class_teacher_id.is_(None)
+    ).all()
 
-        # 1. Find Teacher Role
-        teacher_role = Role.query.filter_by(role_name="Teacher").first()
-        print("Step: 2")
+    form.managed_section_id.choices = [
+        (0, "-- No Managed Section --")
+    ] + [
+        (s.id, s.section_name) for s in sections
+    ]
+
+    # -----------------------------------
+    # Form submission
+    # -----------------------------------
+    if form.validate_on_submit():
+
+        class_id = form.managed_class_id.data
+        section_id = form.managed_section_id.data
+
+        classroom = None
+        section = None
+
+        # -----------------------------------
+        # Validate selected class
+        # -----------------------------------
+        if class_id != 0:
+
+            classroom = Class.query.filter_by(
+                id=class_id,
+                school_id=current_user.school_id,
+                is_active=True
+            ).first()
+
+            if not classroom:
+                flash("Selected class is invalid.", "danger")
+                return redirect(url_for("school_admin.create_teacher"))
+
+            if classroom.class_teacher_id is not None:
+                flash("This class already has a class teacher.", "danger")
+                return redirect(url_for("school_admin.create_teacher"))
+
+        # -----------------------------------
+        # Validate selected section
+        # -----------------------------------
+        if section_id != 0:
+
+            if class_id == 0:
+                flash("Please select a class before selecting a section.", "danger")
+                return redirect(url_for("school_admin.create_teacher"))
+
+            section = Section.query.filter_by(
+                id=section_id,
+                class_id=class_id,
+                school_id=current_user.school_id,
+                is_active=True
+            ).first()
+
+            if not section:
+                flash("Selected section does not belong to this class.", "danger")
+                return redirect(url_for("school_admin.create_teacher"))
+
+            if section.class_teacher_id is not None:
+                flash("This section already has a class teacher.", "danger")
+                return redirect(url_for("school_admin.create_teacher"))
+
+        # -----------------------------------
+        # Check Teacher Role
+        # -----------------------------------
+        teacher_role = Role.query.filter_by(
+            role_name="Teacher"
+        ).first()
+
         if not teacher_role:
             flash("Teacher role not found.", "danger")
             return redirect(url_for("school_admin.manage_teachers"))
 
-        # 2. Generate Teacher ID
+        # -----------------------------------
+        # Check duplicate email
+        # -----------------------------------
+        existing_user = User.query.filter(
+            (User.email == form.email.data) |
+            (User.username == form.email.data)
+        ).first()
+
+        if existing_user:
+            flash("A user with this email already exists.", "danger")
+            return redirect(url_for("school_admin.create_teacher"))
+
+        # -----------------------------------
+        # Generate employee number
+        # -----------------------------------
         teacher_number = 1
 
-        while Teacher.query.filter_by(school_id =current_user.school_id,employee_number =f"TCH-{teacher_number + 1:04d}").first():
+        while Teacher.query.filter_by(
+            school_id=current_user.school_id,
+            employee_number=f"TCH-{teacher_number:04d}"
+        ).first():
             teacher_number += 1
 
-        teacher_id = f"TCH-{teacher_number + 1:04d}"
+        teacher_id = f"TCH-{teacher_number:04d}"
 
-        # 3. Generate Username
+        # -----------------------------------
+        # Create User account
+        # -----------------------------------
         username = form.email.data
-
-        # 4. Generate Temporary Password
         temp_password = secrets.token_urlsafe(8)
-        print("Step: 3")
-        # 5. Create User
-        exiting_user = User.query.filter((User.email ==form.email.data)| (User.username == form.email.data)).first()
-        if exiting_user:
-            flash("A user with this Email already exists.", "danger")
-            return render_template("school_admin/create_teacher.html", form= form)
+
         user = User(
-        full_name= f"{form.first_name.data} {form.last_name.data}",
-        username=username,
-        email=form.email.data,
-        role_id=teacher_role.id,
-        school_id=current_user.school_id
+            full_name=f"{form.first_name.data} {form.last_name.data}",
+            username=username,
+            email=form.email.data,
+            role_id=teacher_role.id,
+            school_id=current_user.school_id
         )
-        print("Step: 4")
+
         user.set_password(temp_password)
 
-        print("Creating User......")
         db.session.add(user)
-
-        # Get user.id before commit
         db.session.flush()
-        print("Step: 5")
-        # Managed Class
-        managed_class = (
-        None
-        if form.managed_class_id.data == 0
-        else form.managed_class_id.data
-        )
 
-        # 6. Create Teacher
+        # -----------------------------------
+        # Create Teacher record
+        # -----------------------------------
         teacher = Teacher(
-        user_id=user.id,
-        school_id=current_user.school_id,
+            user_id=user.id,
+            school_id=current_user.school_id,
+            employee_number=teacher_id,
 
-        employee_number=teacher_id,
+            first_name=form.first_name.data,
+            last_name=form.last_name.data,
+            email=form.email.data,
+            phone=form.phone.data,
+            gender=form.gender.data,
 
-        first_name=form.first_name.data,last_name=form.last_name.data,
-        email=form.email.data,
-        phone=form.phone.data,
-        gender=form.gender.data,
+            date_of_birth=form.date_of_birth.data,
+            cnic=form.cnic.data,
+            address=form.address.data,
+            emergency_contact=form.emergency_contact.data,
+            blood_group=form.blood_group.data,
 
-        date_of_birth=form.date_of_birth.data,
+            qualification=form.qualification.data,
+            experience=form.experience.data,
+            joining_date=form.joining_date.data,
+            salary=form.salary.data,
 
-        qualification=form.qualification.data,
-        experience=form.experience.data,
-
-        joining_date=form.joining_date.data,
-
-        address=form.address.data,
-
-        salary=form.salary.data,
+            employment_status=form.employment_status.data,
+            profile_image=form.profile_image.data,
+            notes=form.notes.data
         )
-        print("Step: 6")
+
         db.session.add(teacher)
         db.session.flush()
 
-        if form.managed_class_id.data != 0:
-            classroom = Class.query.get(form.managed_class_id.data)
-            if classroom:
-                classroom.class_teacher_id = teacher.id
-        # 7. Save Both
-        
+        # -----------------------------------
+        # Assign Managed Class
+        # -----------------------------------
+        if classroom:
+            classroom.class_teacher_id = teacher.id
+
+        # -----------------------------------
+        # Assign Managed Section
+        # -----------------------------------
+        if section:
+            section.class_teacher_id = teacher.id
+
         db.session.commit()
-       
+
         flash("Teacher created successfully!", "success")
-        return render_template("school_admin/teacher_created.html",teacher=teacher, username= username, password= temp_password)
-    else:
-        print("Validate_on_Submit = False")
-        print("Request Method: ", request.method)
-        print("Form Errors: ", form.errors)
-        print(" CSRF Errors: ")
+
+        return render_template(
+            "school_admin/teacher_created.html",
+            teacher=teacher,
+            username=username,
+            password=temp_password
+        )
+
     return render_template(
-    "school_admin/create_teacher.html",
-    form=form
+        "school_admin/create_teacher.html",
+        form=form
     )
+# ==========================================
+# GET SECTIONS FOR SELECTED CLASS
+# ==========================================
+
+
+
+@school_admin.route("/get-sections/<int:class_id>")
+@login_required
+def get_sections_for_class(class_id):
+
+    # Confirm that this class belongs to the logged-in school
+    classroom = Class.query.filter_by(
+        id=class_id,
+        school_id=current_user.school_id,
+        is_active=True
+    ).first()
+
+    if not classroom:
+        return jsonify({"sections": []}), 404
+
+    # Only show active sections that have no class teacher assigned
+    sections = Section.query.filter_by(
+        class_id=class_id,
+        school_id=current_user.school_id,
+        is_active=True,
+        class_teacher_id=None
+    ).order_by(Section.section_name).all()
+
+    return jsonify({
+        "sections": [
+            {
+                "id": section.id,
+                "section_name": section.section_name
+            }
+            for section in sections
+        ]
+    })
+
+
 
 
 # Teacher detail
@@ -409,7 +534,101 @@ def edit_teacher(id):
 
     form = TeacherForm(obj=teacher)
 
-  
+    # ----------------------------------
+    # 1. Find current section
+    # ----------------------------------
+
+    current_section = Section.query.filter_by(
+        school_id=current_user.school_id,
+        class_teacher_id=teacher.id
+    ).first()
+
+
+    # ----------------------------------
+    # 2. Find current class
+    # ----------------------------------
+
+    current_class = None
+
+    if current_section:
+        current_class = current_section.class_room
+    else:
+        current_class = Class.query.filter_by(
+            school_id=current_user.school_id,
+            class_teacher_id=teacher.id
+        ).first()
+
+
+    # ----------------------------------
+    # 3. Determine selected class
+    # ----------------------------------
+
+    if request.method == "POST":
+        selected_class_id = request.form.get(
+            "managed_class_id",
+            type=int
+        )
+    else:
+        selected_class_id = current_class.id if current_class else 0
+
+
+    # ----------------------------------
+    # 4. Load available classes
+    # ----------------------------------
+
+    classes = Class.query.filter_by(
+        school_id=current_user.school_id,
+        is_active=True
+    ).all()
+
+    form.managed_class_id.choices = [
+        (0, "-- No Managed Class --")
+    ]
+
+    form.managed_class_id.choices += [
+        (c.id, c.class_name)
+        for c in classes
+    ]
+
+
+    # ----------------------------------
+    # 5. Load available sections
+    # ----------------------------------
+
+    form.managed_section_id.choices = [
+        (0, "-- No Managed Section --")
+    ]
+
+    if selected_class_id and selected_class_id != 0:
+
+        sections = Section.query.filter(
+            Section.school_id == current_user.school_id,
+            Section.class_id == selected_class_id,
+            Section.is_active == True,
+            db.or_(
+                Section.class_teacher_id.is_(None),
+                Section.class_teacher_id == teacher.id
+            )
+        ).order_by(Section.section_name).all()
+
+        form.managed_section_id.choices += [
+            (section.id, section.section_name)
+            for section in sections
+        ]
+
+
+# ----------------------------------
+# 6. Set existing values on GET
+# ----------------------------------
+
+    if request.method == "GET":
+
+        form.managed_class_id.data = selected_class_id
+
+        form.managed_section_id.data = (
+            current_section.id if current_section else 0
+        )
+
     classes = Class.query.filter_by(is_active=True).all()
 
     form.managed_class_id.choices = [
