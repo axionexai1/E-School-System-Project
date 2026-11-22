@@ -44,13 +44,12 @@ class Teacher(db.Model):
     updated_at = db.Column(
     db.DateTime,default=datetime.utcnow,onupdate=datetime.utcnow)
     # Relationships
-    managed_section = db.relationship("Section",foreign_keys="Section.class_teacher_id",back_populates="class_teacher",uselist=False)
     user= db.relationship("User", back_populates= "teacher", uselist= False)
     teacher_subjects = db.relationship("TeacherSubject", back_populates ="teacher", cascade= "all, delete-orphan",lazy= True)
     school = db.relationship("School", back_populates="teacher")
     exams = db.relationship("Exam", back_populates="teacher")
     results = db.relationship("Result", back_populates="teacher")
-    attendances = db.relationship("Attendance",back_populates="teacher",lazy=True)
+    attendences = db.relationship("Attendance", back_populates="teacher")
     assignments = db.relationship("Assignment", back_populates="teacher")
     timetables = db.relationship("Timetable", back_populates="teacher")
     managed_class= db.relationship("Class",foreign_keys ="Class.class_teacher_id" ,back_populates= "class_teacher", uselist= False)

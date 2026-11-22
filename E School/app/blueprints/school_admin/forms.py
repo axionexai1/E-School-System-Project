@@ -68,8 +68,7 @@ class TeacherForm(FlaskForm):
     # Relationships
     # ----------------------------
     managed_class_id = SelectField("Managed Class",coerce=int,validators=[Optional()])
-    managed_section_id = SelectField("Managed Section",coerce=int,validators=[Optional()])
-        # ----------------------------
+    # ----------------------------
     # Buttons
     # ---------------------------
     submit = SubmitField("Save Teacher")

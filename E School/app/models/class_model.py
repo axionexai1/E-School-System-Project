@@ -41,7 +41,6 @@ class Class(db.Model):
     fee_structures = db.relationship("FeeStructure",back_populates= "class_room",cascade="all, delete-orphan")
     class_teacher = db.relationship("Teacher",foreign_keys=[class_teacher_id],back_populates="managed_class", uselist=False )
     school = db.relationship("School",back_populates="classes")
-    attendances = db.relationship("Attendance",back_populates="class_room",lazy=True)
     # String Representation
     # ---------------------------------
 

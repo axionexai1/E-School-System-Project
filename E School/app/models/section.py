@@ -24,8 +24,6 @@ class Section(db.Model):
     section_name = db.Column(db.String(20),nullable=False)
     section_code = db.Column(db.String(20),nullable=False)
     description = db.Column(db.Text,nullable=True)
-    # Class Teacher
-    class_teacher_id = db.Column(db.Integer,db.ForeignKey("teachers.id"),unique=True,nullable=True)
     # ---------------------------------
     # Status
     # ---------------------------------
@@ -38,7 +36,6 @@ class Section(db.Model):
     # ---------------------------------
     # Relationships
     # ---------------------------------
-    class_teacher = db.relationship("Teacher",foreign_keys=[class_teacher_id],back_populates="managed_section",uselist=False)
     school = db.relationship("School",back_populates="sections")
     class_room = db.relationship("Class",back_populates="sections")
     exams = db.relationship("Exam",back_populates="sections")
@@ -47,7 +44,7 @@ class Section(db.Model):
     teacher_subjects = db.relationship("TeacherSubject", back_populates = "section", cascade="all, delete-orphan")
     students = db.relationship("Student",back_populates="section",cascade="all, delete-orphan")
     results = db.relationship("Result",back_populates="section",cascade="all, delete-orphan")
-    attendances = db.relationship("Attendance", back_populates="section", lazy=True)
+
     # ---------------------------------
     # String Representation
     # ---------------------------------
