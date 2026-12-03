@@ -160,16 +160,15 @@
             <!-- PAGE CONTENT -->
             <main class="dashboard-content page-content" id="main-content">
 
-                <a href="Attendance & Percentage.html" class="back-link">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                    Back to Attendance
+                <a href="Attendance & Percentage.html" class="back-link" data-ripple>
+                    <i class="bi bi-arrow-left back-icon" aria-hidden="true"></i>
+                    <span>Back to Attendance</span>
                 </a>
 
                 <p class="page-intro">
                     View your day-by-day attendance record, check-in times, and monthly summary.
                 </p>
 
-                <!-- Month Filter -->
                 <div class="filter-bar">
                     <div class="filter-group">
                         <label for="month-select" class="filter-label">Select Month:</label>
@@ -191,31 +190,30 @@
                     </div>
                 </div>
 
-                <!-- Summary Stats -->
                 <section class="stats-grid" aria-label="Monthly summary">
                     <div class="stat-card">
-                        <div class="stat-icon stat-icon--blue"><i class="bi bi-calendar-check"></i></div>
+                        <div class="stat-icon stat-icon--blue" aria-hidden="true"><i class="bi bi-calendar-check"></i></div>
                         <div class="stat-info">
                             <span class="stat-value" id="stat-working">0</span>
                             <span class="stat-label">Working Days</span>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-icon stat-icon--green"><i class="bi bi-check-circle"></i></div>
+                        <div class="stat-icon stat-icon--green" aria-hidden="true"><i class="bi bi-check-circle"></i></div>
                         <div class="stat-info">
                             <span class="stat-value" id="stat-present">0</span>
                             <span class="stat-label">Days Present</span>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-icon stat-icon--red"><i class="bi bi-x-circle"></i></div>
+                        <div class="stat-icon stat-icon--red" aria-hidden="true"><i class="bi bi-x-circle"></i></div>
                         <div class="stat-info">
                             <span class="stat-value" id="stat-absent">0</span>
                             <span class="stat-label">Days Absent</span>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-icon stat-icon--amber"><i class="bi bi-clock-history"></i></div>
+                        <div class="stat-icon stat-icon--amber" aria-hidden="true"><i class="bi bi-clock-history"></i></div>
                         <div class="stat-info">
                             <span class="stat-value" id="stat-late">0</span>
                             <span class="stat-label">Late Arrivals</span>
@@ -223,27 +221,28 @@
                     </div>
                 </section>
 
-                <!-- Daily Log Table -->
-                <article class="panel">
+                <section class="panel" aria-labelledby="table-month-title">
                     <header class="panel-header">
                         <h2 class="panel-title" id="table-month-title">Daily Log — November 2026</h2>
                     </header>
 
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Day</th>
-                                    <th>Status</th>
-                                    <th>Check-In</th>
-                                    <th>Remarks</th>
-                                </tr>
-                            </thead>
-                            <tbody id="monthly-tbody"></tbody>
-                        </table>
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Day</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Check-In</th>
+                                        <th scope="col">Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="monthly-tbody" aria-live="polite"></tbody>
+                            </table>
+                        </div>
                     </div>
-                </article>
+                </section>
 
             </main>
 
@@ -260,96 +259,98 @@
 
     <script src="dashboard.js"></script>
     <script>
-        const monthlyData = {
-            "nov-2026": {
-                title: "November 2026",
-                records: [
-                    { date: "2026-11-02", day: "Monday",    status: "Present", time: "07:52 AM", remarks: "On time" },
-                    { date: "2026-11-03", day: "Tuesday",   status: "Present", time: "07:55 AM", remarks: "On time" },
-                    { date: "2026-11-04", day: "Wednesday", status: "Late",    time: "08:18 AM", remarks: "Traffic delay" },
-                    { date: "2026-11-05", day: "Thursday",  status: "Present", time: "07:50 AM", remarks: "On time" },
-                    { date: "2026-11-06", day: "Friday",    status: "Present", time: "07:48 AM", remarks: "On time" },
-                    { date: "2026-11-09", day: "Monday",    status: "Holiday", time: "—",        remarks: "Iqbal Day Holiday" },
-                    { date: "2026-11-10", day: "Tuesday",   status: "Present", time: "07:54 AM", remarks: "On time" },
-                    { date: "2026-11-11", day: "Wednesday", status: "Absent",  time: "—",        remarks: "Medical leave submitted" },
-                    { date: "2026-11-12", day: "Thursday",  status: "Present", time: "07:51 AM", remarks: "On time" },
-                    { date: "2026-11-13", day: "Friday",    status: "Present", time: "07:49 AM", remarks: "On time" },
-                    { date: "2026-11-16", day: "Monday",    status: "Present", time: "07:55 AM", remarks: "On time" },
-                    { date: "2026-11-17", day: "Tuesday",   status: "Present", time: "07:53 AM", remarks: "On time" },
-                    { date: "2026-11-18", day: "Wednesday", status: "Present", time: "07:50 AM", remarks: "On time" },
-                    { date: "2026-11-19", day: "Thursday",  status: "Present", time: "07:56 AM", remarks: "On time" },
-                    { date: "2026-11-20", day: "Friday",    status: "Present", time: "07:47 AM", remarks: "On time" }
-                ]
-            },
-            "oct-2026": {
-                title: "October 2026",
-                records: [
-                    { date: "2026-10-01", day: "Thursday",  status: "Present", time: "07:50 AM", remarks: "On time" },
-                    { date: "2026-10-02", day: "Friday",    status: "Present", time: "07:52 AM", remarks: "On time" },
-                    { date: "2026-10-05", day: "Monday",    status: "Present", time: "07:55 AM", remarks: "On time" },
-                    { date: "2026-10-06", day: "Tuesday",   status: "Absent",  time: "—",        remarks: "Family event" },
-                    { date: "2026-10-07", day: "Wednesday", status: "Absent",  time: "—",        remarks: "Family event" },
-                    { date: "2026-10-08", day: "Thursday",  status: "Present", time: "07:51 AM", remarks: "On time" },
-                    { date: "2026-10-09", day: "Friday",    status: "Late",    time: "08:12 AM", remarks: "Bus delay" },
-                    { date: "2026-10-12", day: "Monday",    status: "Present", time: "07:49 AM", remarks: "On time" }
-                ]
-            },
-            "sep-2026": {
-                title: "September 2026",
-                records: [
-                    { date: "2026-09-01", day: "Tuesday",   status: "Present", time: "07:48 AM", remarks: "First day of term" },
-                    { date: "2026-09-02", day: "Wednesday", status: "Present", time: "07:50 AM", remarks: "On time" },
-                    { date: "2026-09-03", day: "Thursday",  status: "Present", time: "07:53 AM", remarks: "On time" },
-                    { date: "2026-09-04", day: "Friday",    status: "Present", time: "07:51 AM", remarks: "On time" },
-                    { date: "2026-09-06", day: "Sunday",    status: "Holiday", time: "—",        remarks: "Defence Day" },
-                    { date: "2026-09-07", day: "Monday",    status: "Present", time: "07:54 AM", remarks: "On time" }
-                ]
+        (function () {
+            const monthlyData = {
+                "nov-2026": {
+                    title: "November 2026",
+                    records: [
+                        { date: "2026-11-02", day: "Monday",    status: "Present", time: "07:52 AM", remarks: "On time" },
+                        { date: "2026-11-03", day: "Tuesday",   status: "Present", time: "07:55 AM", remarks: "On time" },
+                        { date: "2026-11-04", day: "Wednesday", status: "Late",    time: "08:18 AM", remarks: "Traffic delay" },
+                        { date: "2026-11-05", day: "Thursday",  status: "Present", time: "07:50 AM", remarks: "On time" },
+                        { date: "2026-11-06", day: "Friday",    status: "Present", time: "07:48 AM", remarks: "On time" },
+                        { date: "2026-11-09", day: "Monday",    status: "Holiday", time: "—",        remarks: "Iqbal Day Holiday" },
+                        { date: "2026-11-10", day: "Tuesday",   status: "Present", time: "07:54 AM", remarks: "On time" },
+                        { date: "2026-11-11", day: "Wednesday", status: "Absent",  time: "—",        remarks: "Medical leave submitted" },
+                        { date: "2026-11-12", day: "Thursday",  status: "Present", time: "07:51 AM", remarks: "On time" },
+                        { date: "2026-11-13", day: "Friday",    status: "Present", time: "07:49 AM", remarks: "On time" },
+                        { date: "2026-11-16", day: "Monday",    status: "Present", time: "07:55 AM", remarks: "On time" },
+                        { date: "2026-11-17", day: "Tuesday",   status: "Present", time: "07:53 AM", remarks: "On time" },
+                        { date: "2026-11-18", day: "Wednesday", status: "Present", time: "07:50 AM", remarks: "On time" },
+                        { date: "2026-11-19", day: "Thursday",  status: "Present", time: "07:56 AM", remarks: "On time" },
+                        { date: "2026-11-20", day: "Friday",    status: "Present", time: "07:47 AM", remarks: "On time" }
+                    ]
+                },
+                "oct-2026": {
+                    title: "October 2026",
+                    records: [
+                        { date: "2026-10-01", day: "Thursday",  status: "Present", time: "07:50 AM", remarks: "On time" },
+                        { date: "2026-10-02", day: "Friday",    status: "Present", time: "07:52 AM", remarks: "On time" },
+                        { date: "2026-10-05", day: "Monday",    status: "Present", time: "07:55 AM", remarks: "On time" },
+                        { date: "2026-10-06", day: "Tuesday",   status: "Absent",  time: "—",        remarks: "Family event" },
+                        { date: "2026-10-07", day: "Wednesday", status: "Absent",  time: "—",        remarks: "Family event" },
+                        { date: "2026-10-08", day: "Thursday",  status: "Present", time: "07:51 AM", remarks: "On time" },
+                        { date: "2026-10-09", day: "Friday",    status: "Late",    time: "08:12 AM", remarks: "Bus delay" },
+                        { date: "2026-10-12", day: "Monday",    status: "Present", time: "07:49 AM", remarks: "On time" }
+                    ]
+                },
+                "sep-2026": {
+                    title: "September 2026",
+                    records: [
+                        { date: "2026-09-01", day: "Tuesday",   status: "Present", time: "07:48 AM", remarks: "First day of term" },
+                        { date: "2026-09-02", day: "Wednesday", status: "Present", time: "07:50 AM", remarks: "On time" },
+                        { date: "2026-09-03", day: "Thursday",  status: "Present", time: "07:53 AM", remarks: "On time" },
+                        { date: "2026-09-04", day: "Friday",    status: "Present", time: "07:51 AM", remarks: "On time" },
+                        { date: "2026-09-06", day: "Sunday",    status: "Holiday", time: "—",        remarks: "Defence Day" },
+                        { date: "2026-09-07", day: "Monday",    status: "Present", time: "07:54 AM", remarks: "On time" }
+                    ]
+                }
+            };
+
+            const monthSelect  = document.getElementById("month-select");
+            const statusFilter = document.getElementById("status-filter");
+            const tbody        = document.getElementById("monthly-tbody");
+
+            function renderMonthly() {
+                const selected = monthlyData[monthSelect.value] || { title: "", records: [] };
+                const filter   = statusFilter.value;
+
+                document.getElementById("table-month-title").textContent = "Daily Log — " + selected.title;
+
+                let working = 0, present = 0, absent = 0, late = 0;
+                selected.records.forEach(r => {
+                    if (r.status !== "Holiday") working++;
+                    if (r.status === "Present") present++;
+                    if (r.status === "Absent")  absent++;
+                    if (r.status === "Late")    late++;
+                });
+
+                document.getElementById("stat-working").textContent = working;
+                document.getElementById("stat-present").textContent = present;
+                document.getElementById("stat-absent").textContent  = absent;
+                document.getElementById("stat-late").textContent    = late;
+
+                const filtered = filter === "all"
+                    ? selected.records
+                    : selected.records.filter(r => r.status === filter);
+
+                tbody.innerHTML = filtered.length
+                    ? filtered.map(r => `
+                        <tr>
+                            <td>${r.date}</td>
+                            <td>${r.day}</td>
+                            <td><span class="status-badge status-${r.status.toLowerCase()}">${r.status}</span></td>
+                            <td>${r.time}</td>
+                            <td>${r.remarks}</td>
+                        </tr>
+                    `).join("")
+                    : `<tr><td colspan="5" class="table-empty-cell">No records match the selected filter.</td></tr>`;
             }
-        };
 
-        const monthSelect  = document.getElementById("month-select");
-        const statusFilter = document.getElementById("status-filter");
-        const tbody        = document.getElementById("monthly-tbody");
-
-        function renderMonthly() {
-            const selected = monthlyData[monthSelect.value];
-            const filter   = statusFilter.value;
-
-            document.getElementById("table-month-title").textContent = "Daily Log — " + selected.title;
-
-            let working = 0, present = 0, absent = 0, late = 0;
-            selected.records.forEach(r => {
-                if (r.status !== "Holiday") working++;
-                if (r.status === "Present") present++;
-                if (r.status === "Absent")  absent++;
-                if (r.status === "Late")    { late++; present++; }
-            });
-
-            document.getElementById("stat-working").textContent = working;
-            document.getElementById("stat-present").textContent = present;
-            document.getElementById("stat-absent").textContent  = absent;
-            document.getElementById("stat-late").textContent    = late;
-
-            const filtered = filter === "all"
-                ? selected.records
-                : selected.records.filter(r => r.status === filter);
-
-            tbody.innerHTML = filtered.length
-                ? filtered.map(r => `
-                    <tr>
-                        <td>${r.date}</td>
-                        <td>${r.day}</td>
-                        <td><span class="status-badge status-${r.status.toLowerCase()}">${r.status}</span></td>
-                        <td>${r.time}</td>
-                        <td>${r.remarks}</td>
-                    </tr>
-                `).join("")
-                : `<tr><td colspan="5" style="text-align:center;color:#64748b;">No records match the selected filter.</td></tr>`;
-        }
-
-        monthSelect.addEventListener("change", renderMonthly);
-        statusFilter.addEventListener("change", renderMonthly);
-        renderMonthly();
+            monthSelect.addEventListener("change", renderMonthly);
+            statusFilter.addEventListener("change", renderMonthly);
+            renderMonthly();
+        })();
     </script>
 </body>
 </html>
