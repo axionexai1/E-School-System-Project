@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" href="home-dashboard.css">
-    <link rel="stylesheet" href="fees-details.css">
+    <link rel="stylesheet" href="admission-fee.css">
 </head>
 <body>
 
@@ -160,105 +160,34 @@
             <!-- PAGE CONTENT -->
             <main class="dashboard-content page-content" id="main-content">
 
-                <a href="Fees & Challans.html" class="back-link">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                    Back to Fees &amp; Challans
+                <a href="Fees & Challans.html" class="back-link" data-ripple>
+                    <i class="bi bi-arrow-left back-icon" aria-hidden="true"></i>
+                    <span>Back to Fees &amp; Challans</span>
                 </a>
 
-                <p class="page-intro">
-                    One-time admission fee details, breakdown, and challan verification status.
-                </p>
+                <section class="fee-panel" aria-labelledby="admission-fee-title">
+                    <header class="fee-panel-header">
+                        <h2 class="fee-panel-title" id="admission-fee-title">Admission Fee</h2>
+                        <span class="status-badge status-paid">Paid</span>
+                    </header>
 
-                <!-- KPI Cards -->
-                <section class="stats-grid" aria-label="Admission fee summary">
-                    <div class="stat-card">
-                        <div class="stat-icon stat-icon--blue"><i class="bi bi-mortarboard"></i></div>
-                        <div class="stat-info">
-                            <span class="stat-value">PKR 5,000</span>
-                            <span class="stat-label">Total Admission Fee</span>
+                    <div class="fee-hero-card">
+                        <div class="fee-hero-icon" aria-hidden="true">
+                            <i class="bi bi-mortarboard"></i>
                         </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon stat-icon--green"><i class="bi bi-check-circle"></i></div>
-                        <div class="stat-info">
-                            <span class="stat-value">Paid</span>
-                            <span class="stat-label">Current Status</span>
+                        <div class="fee-hero-details">
+                            <span class="fee-hero-label">One-Time Admission Fee</span>
+                            <strong class="fee-hero-amount">PKR 100,000</strong>
                         </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon stat-icon--amber"><i class="bi bi-receipt"></i></div>
-                        <div class="stat-info">
-                            <span class="stat-value">ADM-2026-001</span>
-                            <span class="stat-label">Challan Number</span>
+                        <div class="fee-hero-status">
+                            <span class="fee-hero-status-label">Payment Status</span>
+                            <span class="status-badge status-badge--lg status-paid">
+                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                Paid
+                            </span>
                         </div>
                     </div>
                 </section>
-
-                <!-- Fee Breakdown Panel -->
-                <article class="panel">
-                    <header class="panel-header">
-                        <h2 class="panel-title">Admission Fee Breakdown (PKR 5,000)</h2>
-                        <button type="button" class="btn-action btn-primary no-print" onclick="window.print()">
-                            <i class="bi bi-printer"></i> Print Receipt
-                        </button>
-                    </header>
-
-                    <div class="challan-box" style="margin-bottom: 1.25rem;">
-                        <div class="challan-grid">
-                            <div class="challan-field">
-                                <span>Challan ID</span>
-                                <strong>ADM-2026-001</strong>
-                            </div>
-                            <div class="challan-field">
-                                <span>Fee Type</span>
-                                <strong>One-Time Admission Fee</strong>
-                            </div>
-                            <div class="challan-field">
-                                <span>Paid Date</span>
-                                <strong>August 15, 2026</strong>
-                            </div>
-                            <div class="challan-field">
-                                <span>Payment Status</span>
-                                <strong><span class="status-badge status-paid">Paid</span></strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Fee Head</th>
-                                    <th>Description</th>
-                                    <th>Amount (PKR)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>Admission Registration</strong></td>
-                                    <td>One-time enrollment &amp; student file processing</td>
-                                    <td>3,000</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Student ID &amp; Portal Access</strong></td>
-                                    <td>Smart ID card and SMS portal activation</td>
-                                    <td>1,000</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Library &amp; Lab Security</strong></td>
-                                    <td>Initial academic resource registration</td>
-                                    <td>1,000</td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="2">Total Admission Fee</td>
-                                    <td>PKR 5,000</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </article>
 
             </main>
 

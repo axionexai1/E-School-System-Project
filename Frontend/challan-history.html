@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" href="home-dashboard.css">
-    <link rel="stylesheet" href="fees-details.css">
+    <link rel="stylesheet" href="challan-history.css">
 </head>
 <body>
 
@@ -125,7 +125,7 @@
 
         <div class="main-wrapper">
             <!-- TOP NAVBAR -->
-            <header class="top-navbar">
+            <header class="top-navbar no-print">
                 <button class="menu-toggle" id="menu-toggle" type="button"
                         aria-label="Toggle sidebar menu" aria-controls="sidebar"
                         aria-expanded="true" data-ripple>
@@ -160,192 +160,335 @@
             <!-- PAGE CONTENT -->
             <main class="dashboard-content page-content" id="main-content">
 
-                <a href="Fees & Challans.html" class="back-link">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                    Back to Fees &amp; Challans
+                <a href="Fees & Challans.html" class="back-link no-print" data-ripple>
+                    <i class="bi bi-arrow-left back-icon" aria-hidden="true"></i>
+                    <span>Back to Fees &amp; Challans</span>
                 </a>
 
-                <p class="page-intro">
-                    Complete record of all issued fee challans, due dates, paid receipts, and pending balances.
-                </p>
-
-                <!-- KPI Summary Cards -->
-                <section class="stats-grid" aria-label="Challan summary">
+                <!-- Summary KPI Cards -->
+                <section class="stats-grid no-print" aria-label="Challan summary">
                     <div class="stat-card">
-                        <div class="stat-icon stat-icon--blue"><i class="bi bi-receipt-cutoff"></i></div>
+                        <div class="stat-icon stat-icon--blue" aria-hidden="true"><i class="bi bi-receipt-cutoff"></i></div>
                         <div class="stat-info">
-                            <span class="stat-value" id="total-billed">PKR 45,000</span>
-                            <span class="stat-label">Total Billed</span>
+                            <span class="stat-value" id="total-billed">PKR 0</span>
+                            <span class="stat-label">Total Fee</span>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-icon stat-icon--green"><i class="bi bi-check2-circle"></i></div>
+                        <div class="stat-icon stat-icon--green" aria-hidden="true"><i class="bi bi-check2-circle"></i></div>
                         <div class="stat-info">
-                            <span class="stat-value" id="total-paid">PKR 25,000</span>
-                            <span class="stat-label">Total Paid</span>
+                            <span class="stat-value" id="total-paid">PKR 0</span>
+                            <span class="stat-label">Paid Amount</span>
                         </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-icon stat-icon--amber"><i class="bi bi-exclamation-circle"></i></div>
+                        <div class="stat-icon stat-icon--red" aria-hidden="true"><i class="bi bi-exclamation-circle"></i></div>
                         <div class="stat-info">
-                            <span class="stat-value" id="total-pending">PKR 20,000</span>
-                            <span class="stat-label">Pending / Overdue</span>
+                            <span class="stat-value" id="total-due">PKR 0</span>
+                            <span class="stat-label">Total Due (Unpaid)</span>
                         </div>
                     </div>
                 </section>
 
-                <!-- Filter Bar -->
+                <!-- Filter & Role Bar -->
                 <div class="filter-bar no-print">
                     <div class="filter-group">
-                        <label for="challan-status-filter" class="filter-label">Filter by Status:</label>
-                        <select id="challan-status-filter" class="filter-select">
-                            <option value="all" selected>All Challans</option>
+                        <label for="month-filter" class="filter-label">Month:</label>
+                        <select id="month-filter" class="filter-select">
+                            <option value="all" selected>All Months</option>
+                            <option value="December 2026">December 2026</option>
+                            <option value="November 2026">November 2026</option>
+                            <option value="October 2026">October 2026</option>
+                            <option value="September 2026">September 2026</option>
+                        </select>
+
+                        <label for="status-filter" class="filter-label">Status:</label>
+                        <select id="status-filter" class="filter-select">
+                            <option value="all" selected>All</option>
                             <option value="Paid">Paid</option>
-                            <option value="Pending">Pending</option>
-                            <option value="Overdue">Overdue</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+
+                        <label for="role-mode" class="filter-label">View Mode:</label>
+                        <select id="role-mode" class="filter-select">
+                            <option value="student" selected>Student</option>
+                            <option value="admin">Admin</option>
                         </select>
                     </div>
-                    <button type="button" class="btn-action" onclick="window.print()">
-                        <i class="bi bi-printer"></i> Print Statement
+
+                    <button type="button" class="btn-print" onclick="window.print()" data-ripple>
+                        <i class="bi bi-printer" aria-hidden="true"></i>
+                        <span>Print History</span>
                     </button>
                 </div>
 
                 <!-- Challan History Table -->
-                <article class="panel">
+                <section class="panel" aria-labelledby="challan-history-title">
                     <header class="panel-header">
-                        <h2 class="panel-title">Issued Challans</h2>
+                        <h2 class="panel-title" id="challan-history-title">Monthly Challan Records</h2>
                     </header>
 
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Challan ID</th>
-                                    <th>Fee Category</th>
-                                    <th>Billing Month</th>
-                                    <th>Amount (PKR)</th>
-                                    <th>Due Date</th>
-                                    <th>Paid Date</th>
-                                    <th>Status</th>
-                                    <th class="no-print">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="challan-tbody"></tbody>
-                        </table>
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Challan ID</th>
+                                        <th scope="col">Month</th>
+                                        <th scope="col">Fee Amount</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Challan Slip</th>
+                                        <th scope="col" class="no-print">Upload / Admin Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="challan-tbody" aria-live="polite"></tbody>
+                            </table>
+                        </div>
                     </div>
-                </article>
+                </section>
 
             </main>
 
-            <footer class="footer">
+            <footer class="footer no-print">
                 <p class="footer-text">&copy; Student Management System</p>
             </footer>
         </div>
     </div>
 
-    <a href="AIStudyAssistant.html" class="ai-assistant-fab" aria-label="Open AI Assistant">
+    <!-- Slip Preview Modal -->
+    <div class="slip-modal" id="slip-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Challan slip preview">
+        <div class="slip-modal-backdrop" id="slip-modal-backdrop"></div>
+        <div class="slip-modal-box">
+            <header class="slip-modal-header">
+                <h3 id="slip-modal-title">Challan Slip</h3>
+                <button type="button" class="slip-close-btn" id="close-slip-modal" aria-label="Close preview">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </header>
+            <div class="slip-modal-body">
+                <img id="slip-modal-img" src="" alt="Uploaded challan slip">
+            </div>
+        </div>
+    </div>
+
+    <a href="AIStudyAssistant.html" class="ai-assistant-fab no-print" aria-label="Open AI Assistant">
         <span class="ai-assistant-fab-label">AI Assistant</span>
         <span class="ai-assistant-fab-button" data-ripple aria-hidden="true"><i class="bi bi-robot"></i></span>
     </a>
 
     <script src="dashboard.js"></script>
     <script>
-        const challanRecords = [
-            {
-                id: "CH-2026-1204",
-                category: "Monthly Fee",
-                month: "December 2026",
-                amount: 10000,
-                dueDate: "2026-12-25",
-                paidDate: "—",
-                status: "Pending",
-                link: "monthly-fee.html"
-            },
-            {
-                id: "CH-2026-1104",
-                category: "Monthly Fee",
-                month: "November 2026",
-                amount: 10000,
-                dueDate: "2026-11-15",
-                paidDate: "—",
-                status: "Overdue",
-                link: "monthly-fee.html"
-            },
-            {
-                id: "CH-2026-1004",
-                category: "Monthly Fee",
-                month: "October 2026",
-                amount: 10000,
-                dueDate: "2026-10-25",
-                paidDate: "2026-10-21",
-                status: "Paid",
-                link: "monthly-fee.html"
-            },
-            {
-                id: "CH-2026-0904",
-                category: "Monthly Fee",
-                month: "September 2026",
-                amount: 10000,
-                dueDate: "2026-09-25",
-                paidDate: "2026-09-19",
-                status: "Paid",
-                link: "monthly-fee.html"
-            },
-            {
-                id: "ADM-2026-001",
-                category: "Admission Fee",
-                month: "August 2026",
-                amount: 5000,
-                dueDate: "2026-08-20",
-                paidDate: "2026-08-15",
-                status: "Paid",
-                link: "admission-fee.html"
+        (function () {
+            const STORAGE_KEY = "sms_challan_history_v1";
+
+            const defaultChallans = [
+                {
+                    id: "CH-2026-1204",
+                    month: "December 2026",
+                    amount: 12000,
+                    status: "Unpaid",
+                    slipName: "",
+                    slipData: ""
+                },
+                {
+                    id: "CH-2026-1104",
+                    month: "November 2026",
+                    amount: 12000,
+                    status: "Unpaid",
+                    slipName: "",
+                    slipData: ""
+                },
+                {
+                    id: "CH-2026-1004",
+                    month: "October 2026",
+                    amount: 10000,
+                    status: "Paid",
+                    slipName: "oct-challan-slip.png",
+                    slipData: ""
+                },
+                {
+                    id: "CH-2026-0904",
+                    month: "September 2026",
+                    amount: 10000,
+                    status: "Paid",
+                    slipName: "sep-challan-slip.png",
+                    slipData: ""
+                }
+            ];
+
+            function loadChallans() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed) && parsed.length) return parsed;
+                    }
+                } catch (_) {}
+                return defaultChallans.map(item => ({ ...item }));
             }
-        ];
 
-        const statusFilter = document.getElementById("challan-status-filter");
-        const tbody        = document.getElementById("challan-tbody");
+            let challans = loadChallans();
 
-        function renderChallans() {
-            const filter = statusFilter.value;
+            function saveChallans() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(challans));
+                } catch (_) {}
+            }
 
-            let billed = 0, paid = 0, pending = 0;
-            challanRecords.forEach(c => {
-                billed += c.amount;
-                if (c.status === "Paid") paid += c.amount;
-                else pending += c.amount;
+            const monthFilter  = document.getElementById("month-filter");
+            const statusFilter = document.getElementById("status-filter");
+            const roleMode     = document.getElementById("role-mode");
+            const tbody        = document.getElementById("challan-tbody");
+
+            const slipModal     = document.getElementById("slip-modal");
+            const slipModalImg  = document.getElementById("slip-modal-img");
+            const slipModalTitle= document.getElementById("slip-modal-title");
+            const closeModalBtn = document.getElementById("close-slip-modal");
+            const modalBackdrop = document.getElementById("slip-modal-backdrop");
+
+            function openSlipPreview(challan) {
+                if (!challan || !challan.slipData) return;
+                slipModalTitle.textContent = "Challan Slip — " + challan.id + " (" + challan.month + ")";
+                slipModalImg.src = challan.slipData;
+                slipModal.classList.add("is-open");
+                slipModal.setAttribute("aria-hidden", "false");
+            }
+
+            function closeSlipPreview() {
+                slipModal.classList.remove("is-open");
+                slipModal.setAttribute("aria-hidden", "true");
+                slipModalImg.src = "";
+            }
+
+            closeModalBtn.addEventListener("click", closeSlipPreview);
+            modalBackdrop.addEventListener("click", closeSlipPreview);
+
+            function updateSummary() {
+                let totalFee = 0;
+                let paidFee  = 0;
+                let dueFee   = 0;
+
+                challans.forEach(c => {
+                    totalFee += c.amount;
+                    if (c.status === "Paid") {
+                        paidFee += c.amount;
+                    } else {
+                        dueFee += c.amount;
+                    }
+                });
+
+                document.getElementById("total-billed").textContent = "PKR " + totalFee.toLocaleString();
+                document.getElementById("total-paid").textContent   = "PKR " + paidFee.toLocaleString();
+                document.getElementById("total-due").textContent    = "PKR " + dueFee.toLocaleString();
+            }
+
+            function renderTable() {
+                updateSummary();
+
+                const mVal   = monthFilter.value;
+                const sVal   = statusFilter.value;
+                const isAdmin = roleMode.value === "admin";
+
+                const rows = challans.filter(c => {
+                    const matchMonth  = mVal === "all" || c.month === mVal;
+                    const matchStatus = sVal === "all" || c.status === sVal;
+                    return matchMonth && matchStatus;
+                });
+
+                if (!rows.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="table-empty-cell">No challan records found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = rows.map(c => {
+                    const isPaid = c.status === "Paid";
+                    const slipCell = c.slipData
+                        ? `<button type="button" class="btn-view-slip" data-view-slip="${c.id}">
+                               <i class="bi bi-image"></i> View Slip
+                           </button>`
+                        : (c.slipName
+                            ? `<span class="slip-text">${c.slipName}</span>`
+                            : `<span class="slip-muted">No slip</span>`);
+
+                    const uploadControl = `
+                        <label class="btn-upload">
+                            <i class="bi bi-upload"></i> Upload Pic
+                            <input type="file" accept="image/*" class="slip-file-input" data-upload-id="${c.id}">
+                        </label>
+                    `;
+
+                    const adminControl = isAdmin
+                        ? `<select class="admin-status-select" data-status-id="${c.id}" aria-label="Change status for ${c.id}">
+                               <option value="Paid" ${isPaid ? "selected" : ""}>Paid</option>
+                               <option value="Unpaid" ${!isPaid ? "selected" : ""}>Unpaid</option>
+                           </select>`
+                        : "";
+
+                    return `
+                        <tr>
+                            <td><strong>${c.id}</strong></td>
+                            <td>${c.month}</td>
+                            <td><strong>PKR ${c.amount.toLocaleString()}</strong></td>
+                            <td>
+                                <span class="status-badge ${isPaid ? "status-paid" : "status-unpaid"}">${c.status}</span>
+                            </td>
+                            <td>${slipCell}</td>
+                            <td class="no-print">
+                                <div class="row-actions">
+                                    ${uploadControl}
+                                    ${adminControl}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            tbody.addEventListener("change", (e) => {
+                const fileInput = e.target.closest(".slip-file-input");
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    const id = fileInput.dataset.uploadId;
+                    const file = fileInput.files[0];
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        const target = challans.find(item => item.id === id);
+                        if (target) {
+                            target.slipData = ev.target.result;
+                            target.slipName = file.name;
+                            saveChallans();
+                            renderTable();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                    return;
+                }
+
+                const statusSelect = e.target.closest(".admin-status-select");
+                if (statusSelect) {
+                    const id = statusSelect.dataset.statusId;
+                    const target = challans.find(item => item.id === id);
+                    if (target) {
+                        target.status = statusSelect.value;
+                        saveChallans();
+                        renderTable();
+                    }
+                }
             });
 
-            document.getElementById("total-billed").textContent  = "PKR " + billed.toLocaleString();
-            document.getElementById("total-paid").textContent    = "PKR " + paid.toLocaleString();
-            document.getElementById("total-pending").textContent = "PKR " + pending.toLocaleString();
+            tbody.addEventListener("click", (e) => {
+                const viewBtn = e.target.closest("[data-view-slip]");
+                if (viewBtn) {
+                    const target = challans.find(item => item.id === viewBtn.dataset.viewSlip);
+                    openSlipPreview(target);
+                }
+            });
 
-            const filtered = filter === "all"
-                ? challanRecords
-                : challanRecords.filter(c => c.status === filter);
+            monthFilter.addEventListener("change", renderTable);
+            statusFilter.addEventListener("change", renderTable);
+            roleMode.addEventListener("change", renderTable);
 
-            tbody.innerHTML = filtered.length
-                ? filtered.map(c => `
-                    <tr>
-                        <td><strong>${c.id}</strong></td>
-                        <td>${c.category}</td>
-                        <td>${c.month}</td>
-                        <td>PKR ${c.amount.toLocaleString()}</td>
-                        <td>${c.dueDate}</td>
-                        <td>${c.paidDate}</td>
-                        <td><span class="status-badge status-${c.status.toLowerCase()}">${c.status}</span></td>
-                        <td class="no-print">
-                            <a href="${c.link}" class="btn-action" style="text-decoration:none;">
-                                <i class="bi bi-eye"></i> ${c.status === "Paid" ? "Receipt" : "View Challan"}
-                            </a>
-                        </td>
-                    </tr>
-                `).join("")
-                : `<tr><td colspan="8" style="text-align:center;color:#64748b;">No challans found for this status.</td></tr>`;
-        }
-
-        statusFilter.addEventListener("change", renderChallans);
-        renderChallans();
+            renderTable();
+        })();
     </script>
 </body>
 </html>
