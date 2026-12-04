@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" href="home-dashboard.css">
-    <link rel="stylesheet" href="exams-schedule.css">
+    <link rel="stylesheet" href="final-term.css">
 </head>
 <body>
 
@@ -136,7 +136,7 @@
 
                 <div class="navbar-left">
                     <h1 class="page-title">Final Term Exams</h1>
-                    <p class="page-subtitle">Annual final exam dates &amp; schedule</p>
+                    <p class="page-subtitle">Final term exam dates &amp; paper timetable</p>
                 </div>
 
                 <nav class="navbar-right" aria-label="Top navigation">
@@ -165,51 +165,31 @@
                     <span>Back to Upcoming Exams</span>
                 </a>
 
-                <p class="page-intro">
-                    Final Term examination dates, timings, room allocation, and full course syllabus.
-                </p>
+                <div class="exam-period-banner">
+                    <span class="exam-period-badge"><i class="bi bi-calendar-range"></i> Exam Period</span>
+                    <p class="exam-period-text">
+                        <strong>From:</strong> May 10, 2027 &nbsp;&mdash;&nbsp; <strong>To:</strong> May 21, 2027
+                    </p>
+                </div>
 
-                <!-- Term Overview Cards -->
-                <section class="stats-grid" aria-label="Final term exam overview">
-                    <div class="stat-card">
-                        <div class="stat-icon stat-icon--teal"><i class="bi bi-calendar-event"></i></div>
-                        <div class="stat-info">
-                            <span class="stat-value">May 10, 2027</span>
-                            <span class="stat-label">First Exam Date</span>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon stat-icon--blue"><i class="bi bi-calendar-check"></i></div>
-                        <div class="stat-info">
-                            <span class="stat-value">May 21, 2027</span>
-                            <span class="stat-label">Last Exam Date</span>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon stat-icon--amber"><i class="bi bi-clock"></i></div>
-                        <div class="stat-info">
-                            <span class="stat-value">08:30 AM</span>
-                            <span class="stat-label">Reporting Time</span>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Final Term Timetable -->
-                <section class="panel">
-                    <header class="panel-header">
-                        <h2 class="panel-title">Final Term Exam Dates &amp; Schedule</h2>
+                <!-- Timetable -->
+                <section class="panel timetable-panel" aria-labelledby="timetable-heading">
+                    <header class="panel-header timetable-panel-header">
+                        <h2 class="panel-title" id="timetable-heading">
+                            <i class="bi bi-table"></i> Final Term Exam Timetable
+                        </h2>
+                        <span class="timetable-tag">May 10 – May 21, 2027</span>
                     </header>
 
                     <div class="table-responsive">
-                        <table class="data-table">
+                        <table class="timetable">
                             <thead>
                                 <tr>
-                                    <th>Subject</th>
-                                    <th>Exam Date</th>
-                                    <th>Day</th>
-                                    <th>Time</th>
-                                    <th>Hall / Room</th>
-                                    <th>Syllabus</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Day</th>
+                                    <th scope="col">Paper / Subject</th>
+                                    <th scope="col">Time</th>
+                                    <th scope="col">Hall</th>
                                 </tr>
                             </thead>
                             <tbody id="final-term-tbody"></tbody>
@@ -227,22 +207,21 @@
 
     <script src="dashboard.js"></script>
     <script>
-        const finalTermExams = [
-            { subject: "Mathematics",      date: "2027-05-10", day: "Monday",    time: "08:30 AM – 11:30 AM", room: "Main Hall", syllabus: "Full Annual Syllabus" },
-            { subject: "English",          date: "2027-05-12", day: "Wednesday", time: "08:30 AM – 11:30 AM", room: "Main Hall", syllabus: "Full Annual Syllabus" },
-            { subject: "Physics",          date: "2027-05-15", day: "Saturday",  time: "08:30 AM – 11:30 AM", room: "Lab B-2",   syllabus: "Full Theory & Practical" },
-            { subject: "Computer Science", date: "2027-05-18", day: "Tuesday",   time: "08:30 AM – 11:30 AM", room: "Lab C-1",   syllabus: "Full Theory & Lab Exam" },
-            { subject: "Chemistry",        date: "2027-05-21", day: "Friday",    time: "08:30 AM – 11:30 AM", room: "Main Hall", syllabus: "Full Theory & Practical" }
+        const finalTermTimetable = [
+            { date: "2027-05-10", day: "Monday",    paper: "Mathematics",      time: "08:30 AM – 11:30 AM", hall: "Main Hall" },
+            { date: "2027-05-12", day: "Wednesday", paper: "English",          time: "08:30 AM – 11:30 AM", hall: "Main Hall" },
+            { date: "2027-05-15", day: "Saturday",  paper: "Physics",          time: "08:30 AM – 11:30 AM", hall: "Hall B-2" },
+            { date: "2027-05-18", day: "Tuesday",   paper: "Computer Science", time: "08:30 AM – 11:30 AM", hall: "Hall C-1" },
+            { date: "2027-05-21", day: "Friday",    paper: "Chemistry",        time: "08:30 AM – 11:30 AM", hall: "Main Hall" }
         ];
 
-        document.getElementById("final-term-tbody").innerHTML = finalTermExams.map(ex => `
+        document.getElementById("final-term-tbody").innerHTML = finalTermTimetable.map(row => `
             <tr>
-                <td><strong>${ex.subject}</strong></td>
-                <td><span class="exam-date-badge"><i class="bi bi-calendar3"></i> ${ex.date}</span></td>
-                <td>${ex.day}</td>
-                <td>${ex.time}</td>
-                <td>${ex.room}</td>
-                <td>${ex.syllabus}</td>
+                <td class="col-date"><span class="date-chip"><i class="bi bi-calendar3"></i> ${row.date}</span></td>
+                <td class="col-day">${row.day}</td>
+                <td class="col-paper">${row.paper}</td>
+                <td class="col-time"><span class="time-chip"><i class="bi bi-clock"></i> ${row.time}</span></td>
+                <td class="col-hall"><span class="hall-chip"><i class="bi bi-geo-alt"></i> ${row.hall}</span></td>
             </tr>
         `).join("");
     </script>

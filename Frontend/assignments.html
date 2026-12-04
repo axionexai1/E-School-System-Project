@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assignments &amp; Homework</title>
+    <title>Daily Diary &amp; Homework</title>
 
     <!-- Font: Poppins (needs internet when the page loads) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,8 +170,8 @@
                 </button>
 
                 <div class="navbar-left">
-                    <h1 class="page-title">Assignments &amp; Homework</h1>
-                    <p class="page-subtitle">Homework, assignments and project work</p>
+                    <h1 class="page-title">Daily Diary &amp; Homework</h1>
+                    <p class="page-subtitle">Teacher updates &amp; assignments feed</p>
                 </div>
 
                 <nav class="navbar-right" aria-label="Top navigation">
@@ -201,47 +201,13 @@
             <!-- ============================= -->
             <main class="dashboard-content page-content" id="main-content">
 
-                <!-- Back button -->
                 <a href="dashboard.html" class="back-link" data-ripple>
                     <i class="bi bi-arrow-left back-icon" aria-hidden="true"></i>
                     <span>Back to Dashboard</span>
                 </a>
 
-                <!-- Intro text -->
-                <p class="page-intro" id="assignments-description">
-                    Keeps track of all homework, assignments, and project work
-                    assigned by teachers.
-                </p>
-
-                <!-- Assignment Categories -->
-                <section class="panel" id="assignment-category-card" aria-labelledby="assignments-title">
-
-                    <header class="panel-header">
-                        <h2 class="panel-title" id="assignments-title">Assignment Categories</h2>
-                    </header>
-
-                    <div class="panel-body">
-
-                        <ul class="assignment-list" id="assignment-category-list">
-
-                            <li class="assignment-item" style="--i:0">
-                                <a href="homework.html" id="homework-link" class="assignment-link">
-                                    <span class="assignment-icon" aria-hidden="true"><i class="bi bi-pencil-square"></i></span>
-                                    <span class="assignment-name">Homework</span>
-                                    <i class="bi bi-arrow-right assignment-arrow" aria-hidden="true"></i>
-                                </a>
-                            </li>
-
-                            <li class="assignment-item" style="--i:1">
-                                <a href="sub_assignments.html" id="assignment-link" class="assignment-link">
-                                    <span class="assignment-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
-                                    <span class="assignment-name">Assignments</span>
-                                    <i class="bi bi-arrow-right assignment-arrow" aria-hidden="true"></i>
-                                </a>
-                            </li>
-                    </div>
-
-                </section>
+                <!-- Scrollable Date-Grouped Message Feed Directly on Page -->
+                <div class="assignment-feed-scroll" id="assignment-feed" aria-live="polite"></div>
 
             </main>
 
@@ -250,11 +216,148 @@
             </footer>
 
         </div>
-        <!-- /main-wrapper -->
 
     </div>
-    <!-- /dashboard-container -->
 
     <script src="dashboard.js"></script>
+    <script>
+        (function () {
+            const teacherFeedByDate = [
+                {
+                    dateLabel: "December 4, 2026",
+                    messages: [
+                        {
+                            theme: "blue",
+                            teacher: "Sir Usman Tariq",
+                            subject: "Object-Oriented Programming",
+                            time: "09:15 AM",
+                            completed: false,
+                            message: "Sir Usman Tariq assigned Assignment 04: Implement class inheritance, constructors, and virtual functions in C++. Submit before Monday."
+                        },
+                        {
+                            theme: "purple",
+                            teacher: "Sir Kamran Ahmad",
+                            subject: "Digital Logic Design",
+                            time: "11:40 AM",
+                            completed: true,
+                            message: "Sir Kamran Ahmad sent homework: Draw truth tables and logic gate diagrams for a 4-bit binary-to-Gray code converter."
+                        },
+                        {
+                            theme: "emerald",
+                            teacher: "Ms. Ayesha Khan",
+                            subject: "Database Systems",
+                            time: "02:20 PM",
+                            completed: false,
+                            message: "Ms. Ayesha Khan assigned SQL practice: Write SELECT, JOIN, and GROUP BY queries for the school fees and student tables."
+                        }
+                    ]
+                },
+                {
+                    dateLabel: "December 2, 2026",
+                    messages: [
+                        {
+                            theme: "amber",
+                            teacher: "Sir Bilal Mahmood",
+                            subject: "Discrete Structures",
+                            time: "10:05 AM",
+                            completed: true,
+                            message: "Sir Bilal Mahmood assigned worksheet 03 on propositional logic, equivalence laws, and predicate quantifiers."
+                        },
+                        {
+                            theme: "blue",
+                            teacher: "Sir Usman Tariq",
+                            subject: "Object-Oriented Programming",
+                            time: "01:30 PM",
+                            completed: false,
+                            message: "Sir Usman Tariq shared lab task: Create a BankAccount class with deposit and withdraw methods using encapsulation."
+                        }
+                    ]
+                },
+                {
+                    dateLabel: "November 28, 2026",
+                    messages: [
+                        {
+                            theme: "emerald",
+                            teacher: "Ms. Ayesha Khan",
+                            subject: "Database Systems",
+                            time: "11:10 AM",
+                            completed: true,
+                            message: "Ms. Ayesha Khan assigned an Entity-Relationship Diagram (ERD) task for a library and student record system."
+                        },
+                        {
+                            theme: "purple",
+                            teacher: "Sir Kamran Ahmad",
+                            subject: "Digital Logic Design",
+                            time: "03:00 PM",
+                            completed: true,
+                            message: "Sir Kamran Ahmad sent circuit exercise: Simplify Boolean expressions using Karnaugh maps (K-map) up to 4 variables."
+                        }
+                    ]
+                },
+                {
+                    dateLabel: "November 10, 2026",
+                    messages: [
+                        {
+                            theme: "amber",
+                            teacher: "Sir Bilal Mahmood",
+                            subject: "Discrete Structures",
+                            time: "09:50 AM",
+                            completed: true,
+                            message: "Sir Bilal Mahmood assigned set theory and relation problems from Chapter 2. Complete all odd-numbered questions."
+                        },
+                        {
+                            theme: "rose",
+                            teacher: "Sir Faisal Nawaz",
+                            subject: "Computer Fundamentals",
+                            time: "12:15 PM",
+                            completed: false,
+                            message: "Sir Faisal Nawaz assigned number system conversion exercises covering binary, octal, decimal, and hexadecimal."
+                        }
+                    ]
+                }
+            ];
+
+            const feedContainer = document.getElementById("assignment-feed");
+
+            feedContainer.innerHTML = teacherFeedByDate.map(group => {
+                const blocksHtml = group.messages.map(item => {
+                    const done = Boolean(item.completed);
+                    return `
+                        <article class="msg-block msg-block--${item.theme}">
+                            <div class="msg-block-top">
+                                <div class="msg-badges">
+                                    <span class="msg-teacher teacher-pill--${item.theme}">
+                                        <i class="bi bi-person-badge"></i> ${item.teacher}
+                                    </span>
+                                    <span class="msg-subject subject-pill--${item.theme}">
+                                        <i class="bi bi-book"></i> ${item.subject}
+                                    </span>
+                                </div>
+                                <span class="msg-time">${item.time}</span>
+                            </div>
+                            <p class="msg-text">${item.message}</p>
+                            <div class="msg-block-footer">
+                                <span class="completion-badge ${done ? "badge-done" : "badge-not-done"}">
+                                    <i class="bi ${done ? "bi-check-circle-fill" : "bi-x-circle"}"></i>
+                                    ${done ? "Completed" : "Not Completed"}
+                                </span>
+                            </div>
+                        </article>
+                    `;
+                }).join("");
+
+                return `
+                    <section class="date-group" aria-label="${group.dateLabel}">
+                        <div class="date-header">
+                            <span class="date-pill">${group.dateLabel}</span>
+                        </div>
+                        <div class="date-messages">
+                            ${blocksHtml}
+                        </div>
+                    </section>
+                `;
+            }).join("");
+        })();
+    </script>
 </body>
 </html>

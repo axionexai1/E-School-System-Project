@@ -1,106 +1,153 @@
 /* ==========================================================================
    assignments.css
-   Styles that belong only to the Assignments & Homework page: the category
-   list. Everything shared (sidebar, top bar, back button, panel) comes from
-   home-dashboard.css, which must be linked BEFORE this file because the
-   list reuses its tokens and its card-enter animation.
+   Scrollable date-grouped teacher message blocks directly on the page
+   with colorful teacher & subject pills and Completed / Not Completed status.
    ========================================================================== */
 
-/* As many columns as fit, minimum 240px each */
-.assignment-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
+.assignment-feed-scroll {
+  margin-top: 16px;
+  max-height: 620px;
+  overflow-y: auto;
+  padding: 6px 4px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-/* Items fade up one after another. The delay comes from the --i value
-   written inline on each <li> in the HTML. */
-.assignment-item {
-  animation: card-enter var(--duration-slow) var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+.date-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-/* Colors cycle through five tones by position. Because this uses
-   :nth-child, a category added later gets its color automatically. */
-.assignment-item:nth-child(5n + 1) { --tone: var(--primary); --tone-light: var(--primary-light); }
-.assignment-item:nth-child(5n + 2) { --tone: var(--green);   --tone-light: var(--green-light); }
-.assignment-item:nth-child(5n + 3) { --tone: var(--teal);    --tone-light: var(--teal-light); }
-.assignment-item:nth-child(5n + 4) { --tone: var(--sky);     --tone-light: var(--sky-light); }
-.assignment-item:nth-child(5n + 5) { --tone: var(--indigo);  --tone-light: var(--indigo-light); }
+.date-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 2px 0;
+}
 
-.assignment-link {
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #cbd5e1);
+  color: var(--text, #0f172a);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.05));
+}
+
+.date-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg-block {
+  padding: 14px 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm, 10px);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
+}
+
+.msg-block--blue    { border-left-color: #2563eb; }
+.msg-block--purple  { border-left-color: #7c3aed; }
+.msg-block--emerald { border-left-color: #059669; }
+.msg-block--amber   { border-left-color: #d97706; }
+.msg-block--rose    { border-left-color: #e11d48; }
+
+.msg-block-top {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 76px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  transition: transform var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
-/* Each category has its own icon, in a soft tinted box */
-.assignment-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background: var(--tone-light);
-  color: var(--tone);
-  font-size: 22px;
-  transition: background var(--duration-base) var(--ease-out),
-    color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-spring);
+.msg-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.assignment-name {
-  flex: 1;
-  min-width: 0;
+.msg-teacher,
+.msg-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--text);
 }
 
-.assignment-arrow {
-  flex-shrink: 0;
-  color: var(--text-muted);
-  transition: color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-spring);
+/* Colorful Teacher Pills */
+.teacher-pill--blue    { background: #dbeafe; color: #1d4ed8; }
+.teacher-pill--purple  { background: #ede9fe; color: #6d28d9; }
+.teacher-pill--emerald { background: #d1fae5; color: #047857; }
+.teacher-pill--amber   { background: #fef3c7; color: #b45309; }
+.teacher-pill--rose    { background: #ffe4e6; color: #be123c; }
+
+/* Colorful Subject Pills */
+.subject-pill--blue    { background: #eff6ff; color: #0369a1; border: 1px solid #bae6fd; }
+.subject-pill--purple  { background: #fae8ff; color: #a21caf; border: 1px solid #f5d0fe; }
+.subject-pill--emerald { background: #ecfdf5; color: #0f766e; border: 1px solid #99f6e4; }
+.subject-pill--amber   { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+.subject-pill--rose    { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; }
+
+.msg-time {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
 }
 
-/* Hover effects only on devices that really hover (not touch screens) */
-@media (hover: hover) {
-  .assignment-link:hover {
-    transform: translateY(-3px);
-    border-color: var(--tone);
-    box-shadow: var(--shadow-md);
-  }
-
-  /* Icon box fills with the item color and the icon turns white */
-  .assignment-link:hover .assignment-icon {
-    background: var(--tone);
-    color: #ffffff;
-    transform: scale(1.06);
-  }
-
-  .assignment-link:hover .assignment-arrow {
-    color: var(--tone);
-    transform: translateX(3px);
-  }
+.msg-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text, #1e293b);
 }
 
-.assignment-link:active {
-  transform: scale(0.99);
+.msg-block-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border, #f1f5f9);
 }
 
-/* Phones: one item per row, so names never get squeezed */
-@media (max-width: 575.98px) {
-  .assignment-list {
-    grid-template-columns: 1fr;
-    gap: 12px;
+.completion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-done {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.badge-not-done {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+@media (max-width: 640px) {
+  .assignment-feed-scroll {
+    max-height: 500px;
   }
 }
